@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030704">
+  <title>ELECTORAL_OS // Sistema de validación</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+    :root {
+      --green: #43ff70;
+      --green-dim: #24b94a;
+      --green-dark: #123d20;
+      --black: #030704;
+      --blue: #08236f;
+      --blue-light: #dce8ff;
+      --red: #ff5555;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      padding: 22px;
+      display: grid;
+      place-items: center;
+      background: #010302;
+      color: var(--green);
+      font-family: "Courier Prime", "Courier New", Courier, monospace;
+      font-weight: 700;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      z-index: 5;
+      background: repeating-linear-gradient(
+        to bottom, transparent 0, transparent 3px,
+        rgba(90,255,120,.16) 4px
+      );
+    }
+    .shell {
+      width: min(900px, 100%);
+      min-height: 570px;
+      padding: clamp(20px, 5vw, 42px);
+      border: 1px solid #237d3a;
+      background: radial-gradient(ellipse at top, #07170b 0%, #030704 58%);
+      box-shadow: 0 0 18px #0b6426, inset 0 0 35px #06160a;
+      position: relative;
+    }
+    .topbar, .bottomline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--green-dim);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    .brand {
+      margin: 38px 0 4px;
+      font-size: clamp(34px, 8vw, 65px);
+      line-height: 1;
+      letter-spacing: -3px;
+      text-shadow: 0 0 8px var(--green), 0 0 25px #16b93e;
+    }
+    .subtitle {
+      font-size: clamp(10px, 2vw, 13px);
+      letter-spacing: 2px;
+      color: #a4ffb6;
+    }
+    .rule { border: 0; border-top: 1px solid var(--green-dark); margin: 24px 0; }
+    .logs {
+      color: #32d85b;
+      font-size: 13px;
+      line-height: 1.9;
+      min-height: 112px;
+      white-space: pre-line;
+    }
+    .prompt {
+      display: block;
+      margin: 22px 0 10px;
+      font-size: 13px;
+      color: #a4ffb6;
+    }
+    input {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid var(--green);
+      background: #000;
+      color: var(--green);
+      outline: none;
+      font: 700 16px "Courier Prime", "Courier New", monospace;
+      box-shadow: inset 0 0 12px #09200f;
+    }
+    input:focus { box-shadow: 0 0 14px #1b9b3d; }
+    button {
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #001a07;
+      padding: 14px 18px;
+      min-height: 48px;
+      font: 700 13px "Courier Prime", "Courier New", monospace;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    button:hover { background: #c1ffcd; box-shadow: 0 0 18px #39ed65; }
+    button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+    .wide { width: 100%; margin-top: 13px; }
+    .secondary {
+      background: transparent;
+      color: var(--green);
+    }
+    .result {
+      display: none;
+      margin-top: 25px;
+      border: 1px solid var(--green);
+      padding: 20px;
+      min-height: 130px;
+      line-height: 1.85;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      background: rgba(0,0,0,.45);
+    }
+    .result.error { color: var(--red); border-color: var(--red); text-shadow: 0 0 8px #9f2020; }
+    .result.success { color: var(--green); text-shadow: 0 0 8px #167c31; }
+    .fineprint {
+      color: #6eaa7d;
+      font-size: 10px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+    .bottomline {
+      border-top: 1px solid var(--green-dark);
+      margin-top: 32px;
+      padding-top: 14px;
+      font-size: 10px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .35s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .cursor { display: inline-block; animation: blink 1s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+
+    /* Pantalla de inicio */
+    #boot {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      background: #020503;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: opacity .5s ease;
+    }
+    #boot.fade { opacity: 0; pointer-events: none; }
+    .boot-inner { width: min(620px, 100%); }
+    .boot-title { font-size: clamp(27px, 7vw, 48px); margin: 0 0 24px; text-shadow: 0 0 15px var(--green); }
+    .boot-lines { min-height: 110px; color: #35d85c; font-size: 13px; line-height: 1.9; white-space: pre-line; }
+    .progress-track { height: 10px; border: 1px solid var(--green); margin-top: 20px; padding: 2px; }
+    .progress-fill { height: 100%; width: 0; background: var(--green); box-shadow: 0 0 12px var(--green); transition: width 2.1s linear; }
+
+    /* Pantallas finales */
+    body.blue-mode { background: #061b59; color: white; }
+    body.blue-mode::before { opacity: .06; }
+    body.blue-mode .shell {
+      border-color: #9bbcff;
+      background: linear-gradient(145deg, #0a2b82, #06194f);
+      box-shadow: 0 0 35px rgba(0,0,0,.35);
+      color: white;
+    }
+    .blue-screen { text-align: center; padding: 10px 0; }
+    .blue-kicker { font-size: 11px; letter-spacing: 2px; opacity: .8; }
+    .blue-title { font-size: clamp(25px, 6vw, 43px); line-height: 1.2; margin: 32px auto 18px; max-width: 720px; }
+    .blue-copy { line-height: 1.8; font-size: 14px; max-width: 620px; margin: 0 auto 28px; }
+    .choice-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .choice {
+      min-width: 150px;
+      border: 1px solid white;
+      background: #eaf0ff;
+      color: #08236f;
+      font-size: 16px;
+      padding: 16px 30px;
+    }
+    .choice:hover { background: white; box-shadow: 0 0 18px rgba(255,255,255,.45); }
+    body.blue-mode .bottomline { color: #c1d3ff; border-color: rgba(255,255,255,.3); }
+    .count-number { font-size: clamp(80px, 20vw, 150px); line-height: 1; margin: 18px 0; text-shadow: 0 0 25px rgba(255,255,255,.55); }
+    .count-caption { font-size: 14px; letter-spacing: 2px; }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 22px auto 12px;
+      background: #000;
+      border: 1px solid rgba(255,255,255,.55);
+    }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-link { color: white; font-size: 12px; }
+    .final-phrase { font-size: clamp(24px, 5vw, 39px); line-height: 1.35; margin: 38px auto 20px; max-width: 700px; }
+    .end-note { font-size: 11px; opacity: .75; line-height: 1.7; }
+    @media (max-width: 560px) {
+      body { padding: 10px; }
+      .shell { min-height: 0; padding: 22px 17px; }
+      .brand { margin-top: 30px; }
+      .choice-row { flex-direction: column; }
+      .choice { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="boot" aria-live="polite">
+    <div class="boot-inner">
+      <div class="topbar"><span>BIOS // ELECTORAL_OS</span><span>BOOT SEQUENCE 01</span></div>
+      <h1 class="boot-title">INICIALIZANDO SISTEMA<span class="cursor">_</span></h1>
+      <div class="boot-lines" id="bootLines">Cargando módulos principales...</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <section id="terminalScreen" class="screen active">
+      <div class="topbar">
+        <span>● SISTEMA OPERATIVO EN LÍNEA</span>
+        <span>ELECTORAL_OS // VER. 2026.12</span>
+      </div>
+
+      <h1 class="brand">ELECTORAL_OS</h1>
+      <div class="subtitle">SISTEMA DE VALIDACIÓN DE CANDIDATOS</div>
+      <hr class="rule">
+
+      <div class="logs" id="introLogs" aria-live="polite"></div>
+
+      <label class="prompt" for="candidate">INGRESE NOMBRE DEL CANDIDATO:</label>
+      <input id="candidate" type="text" maxlength="100"
+        placeholder="Nombre y apellido..." autocomplete="off">
+
+      <button class="wide" id="validateButton" type="button">[ EJECUTAR VALIDACIÓN ]</button>
+
+      <div id="result" class="result" role="status" aria-live="polite"></div>
+      <button id="continueButton" class="wide secondary" type="button" style="display:none">
+        [ CONTINUAR ]
+      </button>
+
+      <p class="fineprint">
+        AVISO: ELECTORAL_OS ES UNA EXPERIENCIA FICTICIA DE HUMOR Y SÁTIRA QUE AÚN ASÍ NO PUEDE COMPETIR CON LO RIDÍCULO DE LA REALIDAD ARGENTINA, DONDE LA PRINCIPAL CANDIDATA OPOSITORA SE ENCUENTRA PROSCRIPTA POR ORDEN DIRECTA DE UN GOBIERNO EXTRANJERO.
+        LAS VALIDACIONES Y LOS RESULTADOS SON FICTICIOS Y NO REPRESENTAN
+        CONSULTAS REALES A ORGANISMOS OFICIALES.
+      </p>
+      <div class="bottomline">
+        <span>TERMINAL LOCAL // SESIÓN INTERACTIVA</span>
+        <span>ESPERANDO COMANDO <span class="cursor">_</span></span>
+      </div>
+    </section>
+
+    <section id="questionScreen" class="screen blue-screen">
+      <div class="blue-kicker">ELECTORAL_OS // PROTOCOLO FINAL</div>
+      <h2 class="blue-title">UNA ÚLTIMA PREGUNTA...</h2>
+      <p class="blue-copy">
+        ¿VAS A DEJAR QUE A TU CANDIDATO LO ELIJAN OTROS?
+        <br><br>
+        ¿O preferís que la decisión quede en manos de la ciudadanía?
+      </p>
+      <div class="choice-row">
+        <button class="choice" id="yesButton" type="button">SÍ</button>
+        <button class="choice" id="noButton" type="button">NO</button>
+      </div>
+      <p class="end-note" style="margin-top:30px">
+        ELEGÍ UNA OPCIÓN PARA CONTINUAR // SIMULACIÓN SATÍRICA
+      </p>
+    </section>
+
+    <section id="countdownScreen" class="screen blue-screen" aria-live="polite">
+      <div class="blue-kicker">PROTOCOLO DE AUTODESTRUCCIÓN SIMULADA</div>
+      <h2 class="blue-title">DECISIÓN REGISTRADA</h2>
+      <div class="count-number" id="countNumber">3</div>
+      <p class="count-caption" id="countCaption">INICIANDO SECUENCIA...</p>
+      <p class="end-note">NO APAGUE EL SISTEMA.</p>
+    </section>
+
+    <section id="videoScreen" class="screen blue-screen">
+      <div class="blue-kicker">ARCHIVO MULTIMEDIA // REPRODUCCIÓN EXTERNA</div>
+      <h2 class="blue-title">THE STAR-SPANGLED BANNER</h2>
+      <p class="blue-copy">El sistema ha completado su peculiar protocolo internacional.</p>
+      <div class="video-wrap">
+        <iframe
+          src="https://www.dvidshub.net/video/embed/766913"
+          title="The Star-Spangled Banner — United States Army Field Band"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+      <a class="video-link" href="https://www.dvidshub.net/video/766913/star-spangled-banner-official-national-anthem" target="_blank" rel="noopener noreferrer">
+        SI EL VIDEO NO SE REPRODUCE, ABRIR EN OTRA PESTAÑA
+      </a>
+      <p class="end-note" style="margin-top:24px">FIN DE LA TRANSMISIÓN // ELECTORAL_OS</p>
+    </section>
+
+    <section id="noScreen" class="screen blue-screen">
+      <div class="blue-kicker">ELECTORAL_OS // SESIÓN FINALIZADA</div>
+      <h2 class="final-phrase">LO ÚNICO QUE NO PODÉS HACER ES HACER NADA.</h2>
+      <p class="end-note">
+        LA DECISIÓN ES TUYA. LA SIMULACIÓN TERMINÓ.<br>
+        NO HAY MÁS COMANDOS DISPONIBLES.
+      </p>
+      <p class="end-note" style="margin-top:35px">FIN DEL PROGRAMA // 0x0000</p>
+    </section>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const screens = ["terminalScreen", "questionScreen", "countdownScreen", "videoScreen", "noScreen"];
+  let errorAttempts = 0;
+  let typingToken = 0;
+
+  const bootMessages = [
+    "Cargando módulos principales...",
+    "Inicializando interfaz de terminal...",
+    "Conectando con la base de datos ficticia...",
+    "Verificando protocolos de simulación...",
+    "Sistema listo."
+  ];
+
+  const errorMessages = [
+    "ERROR 404: CANDIDATO NO ENCONTRADO.\n\nINTENTE NUEVAMENTE MÁS TARDE.",
+    "ERROR CRÍTICO: ESTA CONSULTA NO PUEDE SER PROCESADA.\n\nPRUEBE CON OTRO NOMBRE.",
+    "ACCESO DENEGADO.\n\n¿QUIZÁS QUISO INGRESAR OTRO CANDIDATO?",
+    "ERROR 403: PERMISO INSUFICIENTE.\n\nEL SISTEMA RECHAZÓ LA SOLICITUD.",
+    "ADVERTENCIA: NOMBRE NO DISPONIBLE.\n\nINTENTE CON OTRO POSTULANTE.",
+    "ERROR DEL SISTEMA.\n\nSE HA DETECTADO UNA INCONSISTENCIA EN LA CONSULTA.",
+    "CONEXIÓN INTERRUMPIDA.\n\nNO INSISTA. PRUEBE CON OTRO CANDIDATO.",
+    "ERROR 503: SERVICIO TEMPORALMENTE NO DISPONIBLE.\n\nVUELVA A INTENTARLO... O NO."
+  ];
+
+  function showScreen(id) {
+    screens.forEach(screenId => $(screenId).classList.toggle("active", screenId === id));
+    document.body.classList.toggle("blue-mode", id !== "terminalScreen");
+  }
+
+  function typeText(element, text, speed = 18) {
+    const token = ++typingToken;
+    element.textContent = "";
+    let index = 0;
+    return new Promise(resolve => {
+      function step() {
+        if (token !== typingToken) return resolve();
+        if (index < text.length) {
+          element.textContent += text.charAt(index++);
+          window.setTimeout(step, speed);
+        } else {
+          resolve();
+        }
+      }
+      step();
+    });
+  }
+
+  function normalize(value) {
+    return value.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z ]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isCristinaKirchner(value) {
+    const name = normalize(value);
+    const blockedNames = new Set([
+      "cristina",
+      "cristina kirchner",
+      "kirchner",
+      "cfk",
+      "cristina fernandez",
+      "cristina fernandez de kirchner"
+    ]);
+    return blockedNames.has(name);
+  }
+
+  async function validateCandidate() {
+    const input = $("candidate");
+    const name = input.value.trim();
+    const result = $("result");
+    const continueButton = $("continueButton");
+
+    if (!name) {
+      result.style.display = "block";
+      result.className = "result error";
+      await typeText(result, "> ERROR: NO SE HA INGRESADO NINGÚN CANDIDATO.", 16);
+      continueButton.style.display = "none";
+      input.focus();
+      return;
+    }
+
+    $("validateButton").disabled = true;
+    continueButton.style.display = "none";
+    result.style.display = "block";
+    result.className = "result";
+
+    const logs = "> RECIBIENDO CONSULTA...\n> ANALIZANDO IDENTIDAD...\n> CORROBORANDO CON LA BASE DE DATOS DEL DEPARTAMENTO DE ESTADO DE EE.UU....\n\n";
+    await typeText(result, logs, 14);
+
+    if (isCristinaKirchner(name)) {
+      errorAttempts++;
+      result.className = "result error";
+      const message = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+      const status =
+        "ESTADO DEL CANDIDATO\n\n" +
+        "SEGÚN REGISTROS DEL DEPARTAMENTO DE ESTADO DE LOS EE.UU.: DENEGADO\n" +
+        "SEGÚN REGISTROS DE LA CORTE SUPREMA DE JUSTICIA DE LA NACIÓN: DENEGADO\n\n";
+      const extra = errorAttempts >= 3
+        ? "\n\n> ALERTA: MÚLTIPLES INTENTOS DETECTADOS.\n> EL SISTEMA RECOMIENDA TOMARSE UN DESCANSO."
+        : "";
+      await typeText(result, logs + status + message + extra, 12);
+    } else {
+      result.className = "result success";
+      const message =
+        "> CONSULTA COMPLETADA.\n\n" +
+        "CANDIDATO: " + name.toLocaleUpperCase("es-AR") + "\n\n" +
+        "ESTADO DEL CANDIDATO\n\n" +
+        "SEGÚN REGISTROS DEL DEPARTAMENTO DE ESTADO DE LOS EE.UU.: HABILITADO\n" +
+        "SEGÚN REGISTROS DE LA CORTE SUPREMA DE JUSTICIA DE LA NACIÓN: HABILITADO\n\n" +
+        "CANDIDATURA HABILITADA\n\n" +
+        "> VALIDACIÓN COMPLETADA.";
+      await typeText(result, message, 12);
+    }
+
+    continueButton.style.display = "block";
+    $("validateButton").disabled = false;
+  }
+
+  function startCountdown() {
+    showScreen("countdownScreen");
+    let count = 3;
+    $("countNumber").textContent = count;
+    $("countCaption").textContent = "INICIANDO SECUENCIA...";
+
+    const timer = window.setInterval(() => {
+      count--;
+      if (count > 0) {
+        $("countNumber").textContent = count;
+      } else {
+        window.clearInterval(timer);
+        $("countNumber").textContent = "0";
+        $("countCaption").textContent = "REDIRIGIENDO A TRANSMISIÓN MUSICAL...";
+        window.setTimeout(() => showScreen("videoScreen"), 900);
+      }
+    }, 1000);
+  }
+
+  // Inicio animado
+  const boot = $("boot");
+  const bootLines = $("bootLines");
+  const progress = $("progressFill");
+  let bootIndex = 0;
+
+  function nextBootLine() {
+    if (bootIndex < bootMessages.length) {
+      bootLines.textContent += (bootIndex ? "\n" : "") + "> " + bootMessages[bootIndex++];
+      window.setTimeout(nextBootLine, 430);
+    } else {
+      window.setTimeout(() => {
+        boot.classList.add("fade");
+        window.setTimeout(() => boot.remove(), 550);
+      }, 450);
+    }
+  }
+  window.setTimeout(() => { progress.style.width = "100%"; }, 80);
+  window.setTimeout(nextBootLine, 180);
+
+  $("introLogs").textContent =
+    "> INICIANDO PROTOCOLO DE SEGURIDAD...\n" +
+    "> CONECTANDO CON BASE DE DATOS DE LA CORTE SUPREMA DE JUSTICIA DE LA NACIÓN...\n" +
+    "> CONECTANDO CON BASE DE DATOS DEL DEPARTAMENTO DE ESTADO DE LOS ESTADOS UNIDOS DE AMÉRICA...\n" +
+    "> ESTABLECIENDO CONEXIÓN SEGURA...\n" +
+    "> SISTEMA LISTO. ESPERANDO IDENTIFICACIÓN...";
+
+  $("validateButton").addEventListener("click", validateCandidate);
+  $("candidate").addEventListener("keydown", event => {
+    if (event.key === "Enter") validateCandidate();
+  });
+  $("continueButton").addEventListener("click", () => showScreen("questionScreen"));
+  $("yesButton").addEventListener("click", startCountdown);
+  $("noButton").addEventListener("click", () => showScreen("noScreen"));
+})();
+</script>
+</body>
+</html>
