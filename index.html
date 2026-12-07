@@ -285,35 +285,36 @@
 
     <section id="videoScreen" class="screen blue-screen">
   <div style="
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    margin: 0;
-    padding: 0;
+    width: 100%;
+    min-height: 100vh;
     background: #000;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 100;
-    overflow: hidden;
+    padding: 20px;
+    box-sizing: border-box;
   ">
-    <iframe
-      src="https://www.dvidshub.net/video/embed/766913"
-      title="The Star-Spangled Banner — United States Army Field Band"
-      allow="autoplay; fullscreen; picture-in-picture"
-      allowfullscreen
-      style="
-        display: block;
-        width: min(100vw, 177.78vh);
-        height: min(56.25vw, 100vh);
-        border: 0;
-        margin: auto;
-      ">
-    </iframe>
+    <div style="
+      width: 100%;
+      max-width: 800px;
+      aspect-ratio: 16 / 9;
+      margin: auto;
+    ">
+      <iframe
+        src="https://www.dvidshub.net/video/embed/766913"
+        title="The Star-Spangled Banner — United States Army Field Band"
+        allow="autoplay; picture-in-picture"
+        style="
+          display: block;
+          width: 100%;
+          height: 100%;
+          border: 0;
+        ">
+      </iframe>
+    </div>
   </div>
 </section>
-
+    
     <section id="noScreen" class="screen blue-screen">
       <div class="blue-kicker">ELECTORAL_OS // SESIÓN FINALIZADA</div>
       <h2 class="final-phrase">LO ÚNICO QUE NO PODÉS HACER ES QUEDARTE SIN HACER NADA.</h2>
