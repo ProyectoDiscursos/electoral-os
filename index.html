@@ -251,8 +251,6 @@
 
       <p class="fineprint">
         AVISO: ELECTORAL_OS ES UNA EXPERIENCIA FICTICIA DE HUMOR Y SÁTIRA QUE AÚN ASÍ NO PUEDE COMPETIR CON LO RIDÍCULO DE LA REALIDAD ARGENTINA, DONDE LA PRINCIPAL CANDIDATA OPOSITORA SE ENCUENTRA PROSCRIPTA POR ORDEN DIRECTA DE UN GOBIERNO EXTRANJERO.
-        LAS VALIDACIONES Y LOS RESULTADOS SON FICTICIOS Y NO REPRESENTAN
-        CONSULTAS REALES A ORGANISMOS OFICIALES.
       </p>
       <div class="bottomline">
         <span>TERMINAL LOCAL // SESIÓN INTERACTIVA</span>
@@ -264,7 +262,7 @@
       <div class="blue-kicker">ELECTORAL_OS // PROTOCOLO FINAL</div>
       <h2 class="blue-title">UNA ÚLTIMA PREGUNTA...</h2>
       <p class="blue-copy">
-        ¿VAS A DEJAR QUE A TU CANDIDATO LO ELIJAN OTROS?
+        ¿VAS A DEJAR QUE A TU CANDIDATO LO ELIJAN 3 JUECES Y UN GOBIERNO EXTRANJERO?
         <br><br>
         ¿O preferís que la decisión quede en manos de la ciudadanía?
       </p>
@@ -273,7 +271,7 @@
         <button class="choice" id="noButton" type="button">NO</button>
       </div>
       <p class="end-note" style="margin-top:30px">
-        ELEGÍ UNA OPCIÓN PARA CONTINUAR // SIMULACIÓN SATÍRICA
+        ELEGÍ UNA OPCIÓN PARA CONTINUAR
       </p>
     </section>
 
@@ -286,23 +284,32 @@
     </section>
 
     <section id="videoScreen" class="screen blue-screen">
-      <div class="blue-kicker">ARCHIVO MULTIMEDIA // REPRODUCCIÓN EXTERNA</div>
-      <h2 class="blue-title">THE STAR-SPANGLED BANNER</h2>
-      <p class="blue-copy">El sistema ha completado su peculiar protocolo internacional.</p>
-      <div class="video-wrap">
-        <iframe
-          src="https://www.dvidshub.net/video/embed/766913"
-          title="The Star-Spangled Banner — United States Army Field Band"
-          allow="autoplay; fullscreen; picture-in-picture"
-          allowfullscreen
-          loading="lazy">
-        </iframe>
-      </div>
-      <a class="video-link" href="https://www.dvidshub.net/video/766913/star-spangled-banner-official-national-anthem" target="_blank" rel="noopener noreferrer">
-        SI EL VIDEO NO SE REPRODUCE, ABRIR EN OTRA PESTAÑA
-      </a>
-      <p class="end-note" style="margin-top:24px">FIN DE LA TRANSMISIÓN // ELECTORAL_OS</p>
-    </section>
+  <div style="
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: #000;
+    z-index: 100;
+  ">
+    <iframe
+      src="https://www.dvidshub.net/video/embed/766913"
+      title="The Star-Spangled Banner — United States Army Field Band"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+      style="
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      ">
+    </iframe>
+  </div>
+</section>
 
     <section id="noScreen" class="screen blue-screen">
       <div class="blue-kicker">ELECTORAL_OS // SESIÓN FINALIZADA</div>
@@ -339,7 +346,7 @@
     "ERROR 403: PERMISO INSUFICIENTE.\n\nEL SISTEMA RECHAZÓ LA SOLICITUD.",
     "ADVERTENCIA: NOMBRE NO DISPONIBLE.\n\nINTENTE CON OTRO POSTULANTE.",
     "ERROR DEL SISTEMA.\n\nSE HA DETECTADO UNA INCONSISTENCIA EN LA CONSULTA.",
-    "CONEXIÓN INTERRUMPIDA.\n\nNO INSISTA. PRUEBE CON OTRO CANDIDATO.",
+    "CONEXIÓN INTERRUMPIDA.\n\nNO INSISTA. PRUEBE CON OTRO CANDIDATO HABILITADO.",
     "ERROR 503: SERVICIO TEMPORALMENTE NO DISPONIBLE.\n\nVUELVA A INTENTARLO... O NO."
   ];
 
@@ -384,6 +391,8 @@
       "cfk",
       "cristina fernandez",
       "cristina fernandez de kirchner"
+      "cristina fernández"
+      "cristina fernández de kirchner"
     ]);
     return blockedNames.has(name);
   }
